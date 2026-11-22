@@ -1,6 +1,9 @@
 # `flaspland` encodings
 
-### TEST ###
+### Notes on Speed ###
+
+#### Train Speed section in config.toml ####
+config for new envs has a speed-ratio-map. Various speeds can be entered there (in "") and the ratio of "created trains" that will have that speed can be specified. All ratios must add up to 1, and I guess that if you give 3 speeds, youll also need to have 3 agents, but that's a theory. 
 
 Our tool `flaspland` is a framework that acts as an interface between Flatland-RL code written in Python and Answer Set Programming in clingo.
 Users can write ASP encodings in clingo that solve the Flatland problem and use `flaspland` to translate their output into Flatland actions to interact with the environment.
