@@ -84,6 +84,32 @@ from a grid into the corresponding graph representation.
 
 ---
 
+<a name="graph-compression"></a>
+### Graph compression (decision point graph)
+Flatland (`flatland/envs/graph/graph_simplification.py`) can compress an environment into a
+`DecisionPointGraph`. Only *decision points* stay as nodes: pins (cell + heading when entering it) with
+more than one successor, i.e. facing switches. Each chain of cells in between, where a train has no
+choice, becomes one edge weighted by its number of steps.
+
+- `translations/pins.lp`: Flatland's microscopic graph (`pin/1`, `pedge/2`), node for node.
+- `translations/decision-point-graph.lp`: the compression. Nodes are *key points* `kp/1`, edges
+  `cedge(Id,S,E,L)`, with `epath/3` and `ecell/3` giving the cells hidden inside an edge and when they are reached.
+  - `-c train_kp=0 -c merge_kp=0`: exactly Flatland's graph (checked against Flatland with
+    `scripts/dpg_reference.py` and `tests/check-dpg.lp`).
+  - `train_kp=1` (default): start pins and target cells are nodes too.
+  - `merge_kp=1` (default): the pin in front of each merge is a node, so trains can queue there.
+- `pathfinding/path2drive/pathfinding-dpg.lp`: trains wait and choose only at key points, and drive whole
+  edges without stopping. Outputs the usual `drive/3`.
+- `pathfinding/path2drive/dpg-collisions.lp`: collision avoidance on compressed edges. Opposite
+  directions, merges and crossings share cells hidden inside edges. Because there is no waiting inside an
+  edge, a conflict depends only on the difference of departure times; these differences are
+  precomputed (`forbid/3`). `tests/collision-equivalence.lp` checks that it forbids exactly the drives
+  that `drive-collisions.lp` forbids.
+
+Run with `setting-dpg.lp`; check a result in Flatland with `scripts/validate_drive.py ENV.pkl setting-dpg.lp`.
+
+---
+
 <a name="wip"></a>
 ### `work in progress`
 Pathfinding or other encodings that have not yet been tested should be kept in the `wip` folder.
