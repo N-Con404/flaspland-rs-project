@@ -15,6 +15,7 @@
 #include "../encodings/aux/aux.lp".
 #include "../encodings/translations/pins.lp".
 #include "../encodings/translations/decision-point-graph.lp".
+#include "../encodings/translations/train-attachment.lp".
 #include "../encodings/pathfinding/path2drive/pathfinding-dpg.lp".
 
 #const check = missed.
@@ -23,14 +24,9 @@
 viol_cell :- cell(C,_), T = 1..h, 2 { drive(Z,C,T) }.
 viol_cell :- drive(Z,C,T), drive(Z,C',T+1), drive(Z',C',T), drive(Z',C,T+1), Z < Z'.
 
-% compressed level, as in dpg-collisions.lp
-forbid(Id,Id',K-K') :- ecell(Id,C,K), ecell(Id',C,K').
-forbid(Id,Id',K-K') :- epath(Id,(C,_),K),   epath(Id,(C',_),K+1),
-                       epath(Id',(C',_),K'), epath(Id',(C,_),K'+1).
-nodecell(P,C) :- kp(P), P = (C,_).
-viol_edge :- atnode(Z,P,T), nodecell(P,C), nodecell(P',C), atnode(Z',P',T), Z < Z'.
-viol_edge :- atnode(Z,P,T), nodecell(P,C), ecell(Id,C,K), T' = T-K, go(Z',Id,T'), Z != Z'.
-viol_edge :- go(Z,Id,T), forbid(Id,Id',D), T' = T+D, go(Z',Id',T'), Z < Z'.
+% compressed level: exactly the rules dpg-collisions.lp forbids
+#include "../encodings/pathfinding/path2drive/dpg-conflicts.lp".
+viol_edge :- dpg_conflict(_,_,_).
 
 :- check = missed, viol_edge.
 :- check = missed, not viol_cell.

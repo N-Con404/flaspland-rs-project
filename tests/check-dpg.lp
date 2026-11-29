@@ -1,7 +1,7 @@
 % Compares the ASP graph compression with Flatland's own DecisionPointGraph.
 %
 %   python scripts/dpg_reference.py ENV.pkl > ref.lp
-%   clingo tests/check-dpg.lp ENV.lp ref.lp -c train_kp=0 -c merge_kp=0
+%   clingo tests/check-dpg.lp ENV.lp ref.lp -c merge_kp=0
 %
 % Prints mismatch/2 atoms; an answer with no mismatch means both graphs agree
 % (pins, micro edges, nodes, and edges with their first step and length).
