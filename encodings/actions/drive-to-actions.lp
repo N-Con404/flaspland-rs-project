@@ -8,6 +8,14 @@
 % off-map waiting
 first(Z,T) :- drive(Z,_,T), not drive(Z,_,T-1).
 
+% Forced waiting
+% If a train enters cell C, and fewer than S timesteps has passed, the wait in that cell is considered forced
+forced(Z,C,T') :- drive(Z,C,T), not drive(Z,C,T-1), transit_cell_in(Z,S), O=1..S-1, T'=T+O, drive(Z,C,T').
+
+%Pass commands backwards
+exit_command(Z,A,T-1) :- movement(Z,_,T), action(Z,A,T), train(Z).
+exit_command(Z,A,T-1) :- exit_command(Z,A,T), drive(Z,C,T), drive(Z,C,T-1).
+
 % movement(Z,D,T)
 movement(Z,D,T) :- 
     drive(Z,(X,Y),T-1), 
@@ -39,7 +47,12 @@ action(train(Z),move_forward,T) :- first(Z,T).
 % wait
 action(train(Z),wait,T) :- 
     drive(Z,C,T-1), 
-    drive(Z,C,T).
+    drive(Z,C,T), not forced(Z,C,T).
+
+% Force-wait due to speed sends copied action from leave:
+action(train(Z),A,T) :- forced(Z,_,T), exit_command(Z,A,T).
+
+
 
 % left/right when there is a directional decision AND a turn
 action(train(Z),A,T) :- 
@@ -56,3 +69,4 @@ action(train(Z),move_forward,T) :-
     not action(train(Z),move_right,T).
 
 #show action/3.
+#show forced/3.
