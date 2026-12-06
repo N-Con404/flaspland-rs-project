@@ -1,7 +1,11 @@
 .DS_Store
 config.toml
+/envs
 
 
 .Rproj.user
 
 output
+ground.lp
+.gitignore
+output.lp
