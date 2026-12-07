@@ -5,3 +5,4 @@ config.toml
 .Rproj.user
 
 output
+__pycache__/
